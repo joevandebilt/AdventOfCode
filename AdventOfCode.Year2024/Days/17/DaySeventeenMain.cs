@@ -34,11 +34,8 @@ public class DaySeventeenMain : AdventOfCodeDay
             }
         }
 
-        string output = string.Join(",", outputs);
-        WriteLine($"Output: {output}");
+        SetResult1(string.Join(",", outputs));
 
-
-        SetResult1(-1);
         SetResult2(-1);
         await base.Run();
     }

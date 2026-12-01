@@ -8,8 +8,8 @@ public partial class AdventOfCodeDay
     private DateTime part1TimeResult;
     private DateTime part2TimeResult;
 
-    private double part1Result;
-    private double part2Result;
+    private string part1Result;
+    private string part2Result;
 
     private readonly int _dayOfAdvent;
     private readonly bool _debugMode;
@@ -39,12 +39,14 @@ public partial class AdventOfCodeDay
         await Task.CompletedTask;
     }
 
-    protected void SetResult1(double result)
+    protected void SetResult1(double result) => SetResult1(result.ToString());
+    protected void SetResult1(string result)
     {
         part1Result = result;
         part1TimeResult = DateTime.Now;
     }
-    protected void SetResult2(double result)
+    protected void SetResult2(double result) => SetResult2(result.ToString());
+    protected void SetResult2(string result)
     {
         part2Result = result;
         part2TimeResult = DateTime.Now;
