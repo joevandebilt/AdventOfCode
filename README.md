@@ -1,5 +1,13 @@
 Advent of Code is an Advent calendar of small programming puzzles for a variety of skill levels that can be solved in any programming language you like. People use them as interview prep, company training, university coursework, practice problems, a speed contest, or to challenge each other.
 
+## 2026 Results
+| Day	| Part	 | Result|  Time Taken|
+|-------|--------|-------|------------|
+|Day 01 |Part 1    |39288496 |17.0576ms|
+|Day 01 |Part 2    |102181716 |18.32ms|
+|Day 02 |Part 1    |3475 |13.418ms|
+|Day 02 |Part 2    |5677 |16.1628ms|
+
 ## 2025 Results
 | Day	| Part	 | Result|  Time Taken|
 |-------|--------|-------|------------|

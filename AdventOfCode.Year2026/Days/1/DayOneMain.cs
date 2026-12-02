@@ -5,7 +5,7 @@ using System.Numerics;
 namespace AdventOfCode.Year2026.Days.DayOne;
 public class DayOneMain : AdventOfCodeDay
 {
-    private const bool _debugging = true;
+    private const bool _debugging = false;
     public DayOneMain() : base(Day.One, _debugging) { }
 
     public override async Task Run()
