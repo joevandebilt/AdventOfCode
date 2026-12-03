@@ -7,6 +7,8 @@ Advent of Code is an Advent calendar of small programming puzzles for a variety 
 |Day 01 |Part 2    |102181716 |18.32ms|
 |Day 02 |Part 1    |3475 |13.418ms|
 |Day 02 |Part 2    |5677 |16.1628ms|
+|Day 03 |Part 1    |343 |56.272ms|
+|Day 03 |Part 2    |1413 |114.818ms|
 
 ## 2025 Results
 | Day	| Part	 | Result|  Time Taken|
