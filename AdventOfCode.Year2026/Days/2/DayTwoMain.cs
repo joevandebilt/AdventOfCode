@@ -20,8 +20,6 @@ public class DayTwoMain : AdventOfCodeDay
 
     public override async Task Run()
     {
-        Dictionary<int, int> inventory = new();
-
         var linesOfInput = await LoadFile(forceLower: true);
         var instructions = string.Concat(linesOfInput).ToList();
 
