@@ -54,7 +54,9 @@ public partial class AdventOfCodeDay
 
     protected string GetCurrentFilePath()
     {
-        return Path.Combine(Environment.CurrentDirectory, "Days", _dayOfAdvent.ToString());
+        var type = this.GetType();
+        string projectName = type.Assembly.GetName().Name ?? type.Name;
+        return Path.Combine(Environment.CurrentDirectory, projectName, "Days", _dayOfAdvent.ToString());
     }
 
     protected async Task<List<string>> LoadFile(bool forceLower = true)

@@ -2,7 +2,7 @@
 
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
-		<TargetFramework>net9.0</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<SignAssembly>False</SignAssembly>
@@ -19,6 +19,7 @@
 	<ItemGroup>
 	  <None Update="**\Input.txt">
 	    <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <TargetPath>$(MSBuildProjectName)\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
 	  </None>
 	</ItemGroup>
 
