@@ -1,6 +1,5 @@
 ﻿using AdventOfCode.Shared.Base;
 using AdventOfCode.Shared.Enums;
-using System.Collections.Generic;
 
 namespace AdventOfCode.Year2025.Days.DayTwo;
 
@@ -50,7 +49,7 @@ public class DayTwoMain : AdventOfCodeDay
                 {
                     //Split the string into chunks of the current size and get the unique entries
                     var chunks = idString.Chunk(chunk).Select(x => new string(x)).ToList();
-                    var uniqueEntries = chunks.Distinct().ToList();
+                    var uniqueEntries = chunks.Distinct().ToHashSet();
 
                     //Pattern is repeating if the number of unique entries is 1
                     if (uniqueEntries.Count == 1)
