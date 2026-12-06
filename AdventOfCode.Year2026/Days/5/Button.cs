@@ -16,31 +16,41 @@ public record Button
     {
         this.Text = text;
 
-        if (text.Equals("[oct]"))
-            this.Operand = Operand.Octal;
-        else if (text.Equals("[bksp]"))
-            this.Operand = Operand.Backspace;
-        else if (text.Contains("->"))
+        switch (text)
         {
-            this.Operand = Operand.Replace;
-            var numbers = text.Substring(1, text.Length - 2).Split(("->".ToCharArray()), StringSplitOptions.RemoveEmptyEntries);
-            this.Value = int.Parse(numbers.First());
-            this.Substitute = int.Parse(numbers.Last());
-        }
-        else if (text.StartsWith("[/"))
-        {
-            this.Operand = Operand.Divide;
-            this.Value = int.Parse(text.Substring(2, text.Length - 3));
-        }
-        else if (text.StartsWith("[*"))
-        {
-            this.Operand = Operand.Multiply;
-            this.Value = int.Parse(text.Substring(2, text.Length - 3));
-        }
-        else
-        {
-            this.Operand = Operand.Append;
-            this.Value = int.Parse(text.Substring(1, text.Length - 2));
+            case "[oct]":
+                this.Operand = Operand.Octal;
+                break;
+            case "[bksp]":
+                this.Operand = Operand.Backspace;
+                break;
+            default:
+            {
+                if (text.Contains("->"))
+                {
+                    this.Operand = Operand.Replace;
+                    var numbers = text.Substring(1, text.Length - 2).Split(("->".ToCharArray()), StringSplitOptions.RemoveEmptyEntries);
+                    this.Value = int.Parse(numbers.First());
+                    this.Substitute = int.Parse(numbers.Last());
+                }
+                else if (text.StartsWith("[/"))
+                {
+                    this.Operand = Operand.Divide;
+                    this.Value = int.Parse(text.Substring(2, text.Length - 3));
+                }
+                else if (text.StartsWith("[*"))
+                {
+                    this.Operand = Operand.Multiply;
+                    this.Value = int.Parse(text.Substring(2, text.Length - 3));
+                }
+                else
+                {
+                    this.Operand = Operand.Append;
+                    this.Value = int.Parse(text.Substring(1, text.Length - 2));
+                }
+
+                break;
+            }
         }
     }
     

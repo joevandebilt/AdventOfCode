@@ -1,46 +1,54 @@
 ﻿using AdventOfCode.Shared.Base;
-using AdventOfCode.Year2015;
 using System.Reflection;
 
-public class Program
+namespace AdventOfCode.Runner;
+
+public abstract class Program
 {
-    static void Main()
+    private static void Main()
     {
         var tasks = new List<Task>();
 
         //Get all the runners
         var yearAssemblies = Directory.EnumerateFiles(AppDomain.CurrentDomain.BaseDirectory, "AdventOfCode.Year*.dll")
             .Select(assemblyPath => AppDomain.CurrentDomain.Load(AssemblyName.GetAssemblyName(assemblyPath)))
-            .OrderByDescending(a => a.GetName().Name)
+            .OrderByDescending(a => a.GetName().Name, StringComparer.Ordinal)
             .ToList();
 
         Console.Clear();
         Console.WriteLine($"Welcome to Advent of Code! - Found {yearAssemblies.Count} year runner projects");
         Console.WriteLine("Please Select a year\n\r> \t{0}", string.Join("\n\r\t", yearAssemblies.Select(y => y.GetName().Name)));
         
-        int firstLine = 2;
-        int selected = 0;
+        const int firstLine = 2;
+        var selected = 0;
         ConsoleKey key;
         do
         {
             key = Console.ReadKey(true).Key;
-            if (key == ConsoleKey.UpArrow)
+            switch (key)
             {
-                if (selected > 0)
+                case ConsoleKey.UpArrow:
                 {
-                    selected--;
+                    if (selected > 0)
+                    {
+                        selected--;
+                    }
+
+                    break;
                 }
-            }
-            else if (key == ConsoleKey.DownArrow)
-            {
-                if (selected < yearAssemblies.Count-1)
+                case ConsoleKey.DownArrow:
                 {
-                    selected++;
+                    if (selected < yearAssemblies.Count-1)
+                    {
+                        selected++;
+                    }
+
+                    break;
                 }
             }
 
             Console.SetCursorPosition(0, firstLine);
-            for (int i = 0; i < yearAssemblies.Count; i++)
+            for (var i = 0; i < yearAssemblies.Count; i++)
             {
                 if (i == selected)
                 {

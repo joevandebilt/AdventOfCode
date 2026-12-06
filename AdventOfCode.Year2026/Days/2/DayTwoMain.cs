@@ -3,39 +3,27 @@ using AdventOfCode.Shared.Enums;
 
 namespace AdventOfCode.Year2026.Days.DayTwo;
 
-public class DayTwoMain : AdventOfCodeDay
+public class DayTwoMain() : AdventOfCodeDay(Day.Two, false)
 {
-    private const bool _debugging = false;
-    public DayTwoMain() : base(Day.Two, _debugging) { }
-
-    private Dictionary<char, int> distances = new Dictionary<char, int>
-        {
-            {'r', 1 },
-            {'o', 2 },
-            {'y', 3 },
-            {'g', 4 },
-            {'b', 5 },
-            {'v', 6 },
-        };
-
+    private const string Colours = "roygbv";
     public override async Task Run()
     {
         var linesOfInput = await LoadFile(forceLower: true);
         var instructions = string.Concat(linesOfInput).ToList();
 
-        var distance = runProgram(instructions);
+        var distance = RunProgram(instructions);
         SetResult1(distance);
 
         var current = 'r';
-        int cycles = instructions.Count;        
-        List<char> modifiedProgram = new();
-        for (int i = 0; i < cycles; i++)
+        var cycles = instructions.Count;        
+        List<char> modifiedProgram = [];
+        for (var i = 0; i < cycles; i++)
         {
-            bool done = false;
-            List<char> butNot = new();
+            var done = false;
+            List<char> butNot = [];
             while (!done)
             {
-                var bestMove = longestDistance(current, butNot);
+                var bestMove = LongestDistance(current, butNot);
                 var idx = instructions.IndexOf(bestMove);
                 if (idx < 0)
                     butNot.Add(bestMove);
@@ -49,20 +37,20 @@ public class DayTwoMain : AdventOfCodeDay
             }
         }
 
-        distance = runProgram(modifiedProgram.ToArray());
+        distance = RunProgram([.. modifiedProgram]);
         SetResult2(distance);
         await base.Run();
     }
 
-    private int runProgram(IEnumerable<char> instructions)
+    private int RunProgram(List<char> instructions)
     {        
-        int dist = 0;
+        var dist = 0;
         var current = 'r';
-        int length = instructions.Count();
-        for (int i = 0; i < length; i++)
+        var length = instructions.Count;
+        for (var i = 0; i < length; i++)
         {
             var target = instructions.ElementAt(i);
-            var travelled = calcDistance(current, target);
+            var travelled = CalcDistance(current, target);
 
             WriteLine($"{current}->{target} = {travelled}");
 
@@ -72,34 +60,19 @@ public class DayTwoMain : AdventOfCodeDay
         return dist;
     }
 
-    private int calcDistance(char current, char target)
+    private static int CalcDistance(char current, char target)
     {
-        /*
-               r  o  y  g  b  v
-            r  0  1  2  3  4  5
-            o  5  0  1  2  3  4
-            y  4  5  0  1  2  3
-            g  3  4  5  0  1  2
-            b  2  3  4  5  0  1
-            v  1  2  3  4  5  0
-        
-            r->o = 2-1 = 1
-            o->b = 5-2 = 3
-            b->b = 5-5 = 0
-            b->v = 6-5 = 1
-            v->b = 5-6 = -1
-        */
-
-        var curVal = distances[current];
-        var targetVal = distances[target];
+        var curVal = Colours.IndexOf(current);
+        var targetVal = Colours.IndexOf(target);
 
         var result = targetVal - curVal;
         return result <= 0 ? result + 6 : result;
     }
 
-    private char longestDistance(char current, IEnumerable<char> butNot)
+    private static char LongestDistance(char current, IEnumerable<char> butNot)
     {
-        var furtherst = distances.Where(d => !butNot.Contains(d.Key)).OrderByDescending(d => calcDistance(current, d.Key));
-        return furtherst.First().Key;
+        var validColours = Colours.Where(d => !butNot.Contains(d)).ToList();
+        var farthest = validColours.OrderByDescending(d => CalcDistance(current, d)).ToList();
+        return farthest.First();
     }
 }

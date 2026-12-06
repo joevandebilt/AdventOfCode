@@ -3,11 +3,8 @@ using AdventOfCode.Shared.Enums;
 
 namespace AdventOfCode.Year2026.Days.DayFive;
 
-public class DayFiveMain : AdventOfCodeDay
+public class DayFiveMain() : AdventOfCodeDay(Day.Five, false)
 {
-    private const bool _debugging = false;
-    public DayFiveMain() : base(Day.Five, _debugging) { }
-
     public override async Task Run()
     {
         var linesOfInput = await LoadFile();
@@ -25,7 +22,7 @@ public class DayFiveMain : AdventOfCodeDay
         WriteLine("\n\tStarting Part 2\n");
 
         results = [0];
-        var work = new Thread(new ThreadStart(() => CalculateCombos(buttons, results)), 10000000);
+        var work = new Thread(() => CalculateCombos(buttons, results), 10000000);
         
         work.Start();
         work.Join();
@@ -34,12 +31,6 @@ public class DayFiveMain : AdventOfCodeDay
 
         await base.Run();
     }
-
-    private enum CalcMode
-    {
-        ThreeButtons,
-        ScreenDisplay
-    };
 
     private void CalculateCombos(List<Button> buttons, HashSet<long> results, ButtonCombo? curCombo = null, int? limit = 0)
     {
@@ -86,51 +77,32 @@ public class DayFiveMain : AdventOfCodeDay
             Operand.Replace => Replace(screen, button.Value.GetValueOrDefault(), button.Substitute.GetValueOrDefault()),
             Operand.Octal => Octal(screen),
             Operand.Backspace => Backspace(screen),
-            _ => throw new ArgumentOutOfRangeException("Operand Not Recognised")
+            _ => throw new ArgumentOutOfRangeException(nameof(button.Operand), "Operand Not Recognised")
         };
 
         if (screen <= 9999)
             combo.Result = screen;
     }
-
-    private long CalculateButtonPressed(List<Button> buttons)
-    {
-        long screen = 0;
-        foreach (var button in buttons)
-        {
-            screen = button.Operand switch
-            {
-                Operand.Append => Append(screen, button.Value.GetValueOrDefault()),
-                Operand.Multiply => Multiply(screen, button.Value.GetValueOrDefault()),
-                Operand.Divide => Divide(screen, button.Value.GetValueOrDefault()),
-                Operand.Replace => Replace(screen, button.Value.GetValueOrDefault(), button.Substitute.GetValueOrDefault()),
-                Operand.Octal => Octal(screen),
-                Operand.Backspace => Backspace(screen),
-                _ => throw new ArgumentOutOfRangeException("Operand Not Recognised")
-            };
-        }
-        return screen;
-    }
-
-    private long Append(long screen, int val)
+    
+    private static long Append(long screen, int val)
     {
         var screenAsText = screen.ToString();
         screenAsText += val;
         return long.Parse(screenAsText);
     }
 
-    private long Multiply(long screen, int val)
+    private static long Multiply(long screen, int val)
     {
         return screen * val;
     }
 
-    private long Divide(long screen, int val)
+    private static long Divide(long screen, int val)
     {
         var result = Math.Floor((double)screen / val);
         return (long)result;
     }
 
-    private long Replace(long screen, int val, int sub)
+    private static long Replace(long screen, int val, int sub)
     {
         var screenAsText = screen.ToString();
         var find = val.ToString();
@@ -139,15 +111,15 @@ public class DayFiveMain : AdventOfCodeDay
         return long.Parse(screenAsText.Replace(find, replace));
     }
 
-    private long Octal(long screen)
+    private static long Octal(long screen)
     {
         return long.Parse(Convert.ToString(screen, 8));
     }
 
-    private long Backspace(long screen)
+    private static long Backspace(long screen)
     {
         var screenAsText = screen.ToString();
-        var substr = screenAsText.Substring(0, screenAsText.Length - 1);
+        var substr = screenAsText[..^1];
         if (string.IsNullOrWhiteSpace(substr))
             return 0;
 

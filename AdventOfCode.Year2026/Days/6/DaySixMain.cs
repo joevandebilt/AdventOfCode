@@ -3,12 +3,9 @@ using AdventOfCode.Shared.Enums;
 
 namespace AdventOfCode.Year2026.Days.DaySix;
 
-public class DaySixMain : AdventOfCodeDay
+public class DaySixMain() : AdventOfCodeDay(Day.Six, false)
 {
-    private const bool _debugging = true;
-    public DaySixMain() : base(Day.Six, _debugging) { }
-
-    List<Light> lights = new();
+    private List<Light> _lights = [];
 
     public override async Task Run()
     {
@@ -19,62 +16,63 @@ public class DaySixMain : AdventOfCodeDay
         {
             var parts = line.Split('-', StringSplitOptions.RemoveEmptyEntries);
             var id = int.Parse(parts.First());
-            var connections = parts.Last().Split(',').Select(c => int.Parse(c));
+            var connections = parts.Last().Split(',').Select(int.Parse);
             foreach (var connection in connections)
             {
-                if (lightConnections.ContainsKey(id))
-                    lightConnections[id].Connections.Add(connection);
+                if (lightConnections.TryGetValue(id, out var value))
+                    value.Connections.Add(connection);
                 else
                     lightConnections.Add(id, new Light { Id = id, Connections = [connection] });
 
-                if (lightConnections.ContainsKey(connection))
-                    lightConnections[connection].Connections.Add(id);
+                if (lightConnections.TryGetValue(connection, out value))
+                    value.Connections.Add(id);
                 else
                     lightConnections.Add(connection, new Light { Id = connection, Connections = [id] });
             }
         }
 
-        lights = lightConnections.Select(l => l.Value).ToList();
+        _lights = [.. lightConnections.Select(l => l.Value)];
 
         MapGrid();
         PrintLights();
 
-        var maxRow = lights.Max(l => l.Row);
-        var maxCol = lights.Max(l => l.Column);
+        var maxRow = _lights.Max(l => l.Row);
+        var maxCol = _lights.Max(l => l.Column);
 
         var midRow = maxRow / 2;
         var midCol = maxCol / 2;
 
-        var midpoint = lights.Single(l => l.Row == midRow && l.Column == midCol);
+        var midpoint = _lights.Single(l => l.Row == midRow && l.Column == midCol);
 
         SetResult1(midpoint.Id);
 
         //Rotate + Flip + Shift Grid
-        int flips = 0;
-        int rotations = 0;
+        var flipped = false;
+        var rotations = 0;
         ShiftAboutTarget(1, 47, 30);
         while (!OrientationValid())
         {
             RotateGridClockwise();
             rotations++;
 
-            if (rotations == 4 && flips == 0)
+            switch (rotations)
             {
-                FlipVertical();
-                rotations = 0;
-                flips++;
-            }
-            else if (rotations==4 && flips == 1)
-            {
-                //End of the line hombre
-                throw new IndexOutOfRangeException("What the fuck do I do with this grid?");
+                case 4 when !flipped:
+                    FlipVertical();
+                    rotations = 0;
+                    flipped = true;
+                    break;
+                case 4 when flipped:
+                    //End of the line hombre
+                    throw new IndexOutOfRangeException("What the fuck do I do with this grid?");
             }
 
-            ShiftAboutTarget(1, 47, 30);            
+            ShiftAboutTarget(1, 47, 30);
         }
-        WriteLine($"Found after flipping grid {flips} times and rotating {rotations} times");
 
-        var point = lights.Single(l => l.Id == 2026);
+        WriteLine($"Found after{(flipped ? " flipping grid and " : " ")}rotating {rotations} times");
+
+        var point = _lights.Single(l => l.Id == 2026);
         SetResult2($"{point.Row},{point.Column}");
 
         await base.Run();
@@ -83,26 +81,27 @@ public class DaySixMain : AdventOfCodeDay
     private void MapGrid()
     {
         //Start a corner and work your way outward along edge pieces that have 3 connections
-        var corners = lights.Where(l => l.Connections.Count == 2).ToList();
-        var edges = lights.Where(l => l.Connections.Count == 3).ToList();
+        var corners = _lights.Where(l => l.Connections.Count == 2).ToList();
+        var edges = _lights.Where(l => l.Connections.Count == 3).ToList();
 
         var currentLight = corners.First();
         currentLight.Mapped = true;
 
         var direction = Direction.Right;
-        Light nextLight = null!;
         while (corners.Any(c => !c.Mapped) || edges.Any(e => !e.Mapped))
         {
-            bool hitCorner = false;
+            var hitCorner = false;
 
-            var possibleCorners = corners.Where(e => currentLight.Connections.Contains(e.Id) && !e.Mapped);
-            var possibleEdges = edges.Where(e => currentLight.Connections.Contains(e.Id) && !e.Mapped);
-            if (possibleCorners.Any())
+            var possibleCorners = corners.Where(e => currentLight.Connections.Contains(e.Id) && !e.Mapped).ToList();
+            var possibleEdges = edges.Where(e => currentLight.Connections.Contains(e.Id) && !e.Mapped).ToList();
+            
+            Light? nextLight;
+            if (possibleCorners.Count > 0)
             {
                 nextLight = possibleCorners.Single();
                 hitCorner = true;
             }
-            else if (possibleEdges.Any())
+            else if (possibleEdges.Count > 0)
             {
                 nextLight = possibleEdges.First();
             }
@@ -122,18 +121,20 @@ public class DaySixMain : AdventOfCodeDay
             currentLight = nextLight;
         }
 
-        int maxRow = corners.Max(c => c.Row);
-        int maxCol = corners.Max(c => c.Column);
+        var maxRow = corners.Max(c => c.Row);
+        var maxCol = corners.Max(c => c.Column);
 
-        for (int row = 1; row < maxRow; row++)
+        for (var row = 1; row < maxRow; row++)
         {
-            for (int col = 1; col < maxCol; col++)
+            for (var col = 1; col < maxCol; col++)
             {
                 //We are working left to right, so we should always know the light above and to the left
-                var above = lights.First(l => l.Row == row - 1 && l.Column == col && l.Mapped);
-                var left = lights.First(l => l.Row == row && l.Column == col-1 && l.Mapped);
+                var above = _lights.First(l => l.Row == row - 1 && l.Column == col && l.Mapped);
+                var left = _lights.First(l => l.Row == row && l.Column == col - 1 && l.Mapped);
 
-                var lightAtThisPos = lights.Single(l => !l.Mapped && l.Connections.Count == 4 && l.Connections.Contains(above.Id) && l.Connections.Contains(left.Id));
+                var lightAtThisPos = _lights.Single(l =>
+                    l is { Mapped: false, Connections.Count: 4 } && l.Connections.Contains(above.Id) &&
+                    l.Connections.Contains(left.Id));
 
                 lightAtThisPos.Column = col;
                 lightAtThisPos.Row = row;
@@ -144,17 +145,17 @@ public class DaySixMain : AdventOfCodeDay
 
     private void RotateGridClockwise()
     {
-        int rowCount = lights.Max(l => l.Row);
-        foreach(var light in lights)
+        var rowCount = _lights.Max(l => l.Row);
+        foreach (var light in _lights)
         {
             (light.Row, light.Column) = (light.Column, rowCount - 1 - light.Row);
         }
     }
 
-    public void FlipVertical()
+    private void FlipVertical()
     {
-        int rowCount = lights.Max(l => l.Row);
-        foreach (var light in lights)
+        int rowCount = _lights.Max(l => l.Row);
+        foreach (var light in _lights)
         {
             light.Row = rowCount - 1 - light.Row;
         }
@@ -162,11 +163,11 @@ public class DaySixMain : AdventOfCodeDay
 
     private void ShiftAboutTarget(int id, int row, int col)
     {
-        var targetCell = lights.Single(l => l.Id == id);
+        var targetCell = _lights.Single(l => l.Id == id);
         var rowShift = row - targetCell.Row;
         var colShift = col - targetCell.Column;
 
-        foreach(var light in lights)
+        foreach (var light in _lights)
         {
             light.Row = light.Row + rowShift;
             light.Column = light.Column + colShift;
@@ -175,52 +176,50 @@ public class DaySixMain : AdventOfCodeDay
 
     private bool OrientationValid()
     {
-        var firstCell = lights.Single(l => l.Id == 1);
+        var firstCell = _lights.Single(l => l.Id == 1);
         if (firstCell.Row != 47 || firstCell.Column != 30)
-            return false; 
+            return false;
 
-        var secondCell = lights.Single(l => l.Id == 2);
+        var secondCell = _lights.Single(l => l.Id == 2);
         if (secondCell.Row != 29 || secondCell.Column != 59)
             return false;
 
-        var thirdCell = lights.Single(l => l.Id == 3);
-        if (thirdCell.Row != 56 || thirdCell.Column != 35)
-            return false;
-
-        return true;
+        var thirdCell = _lights.Single(l => l.Id == 3);
+        return thirdCell is { Row: 56, Column: 35 };
     }
 
     private void PrintLights()
     {
-        if (_debugging)
+        if (!DebugMode) return;
+        
+        var maxIdLength = _lights.Max(l => l.Id).ToString().Length;
+        var maxRow = _lights.Max(l => l.Row);
+
+        for (var row = 0; row <= maxRow; row++)
         {
-            int maxIdLength = lights.Max(l => l.Id).ToString().Length;
-            int maxRow = lights.Max(l => l.Row);
+            var rowLights = _lights.Where(l => l.Row == row)
+                .OrderBy(l => l.Column)
+                .Select(l => l.Id.ToString().PadLeft(maxIdLength, '0'))
+                .ToList();
 
-            for (int row = 0; row <= maxRow; row++)
+            WriteLine(string.Join('-', rowLights));
+
+            if (row != maxRow)
             {
-                var rowLights = lights.Where(l => l.Row == row)
-                    .OrderBy(l => l.Column)
-                    .Select(l => l.Id.ToString().PadLeft(maxIdLength, '0'));
+                var halfPad = (int)Math.Floor((decimal)maxIdLength / 2);
 
-                WriteLine(string.Join('-', rowLights));
-
-                if (row != maxRow)
+                for (var padding = 0; padding < halfPad; padding++)
                 {
-                    int halfPad = (int)Math.Floor((decimal)maxIdLength / 2);
-
-                    for (int padding = 0; padding < halfPad; padding++)
-                    {
-                        Write(" ");
-                    }
-
-                    for (int drop = 0; drop <= rowLights.Count() - 1; drop++)
-                    {
-                        Write("|".PadRight(maxIdLength + 1, ' '));
-                    }
+                    Write(" ");
                 }
-                Write("\n");
+
+                for (var drop = 0; drop <= rowLights.Count - 1; drop++)
+                {
+                    Write("|".PadRight(maxIdLength + 1, ' '));
+                }
             }
+
+            Write("\n");
         }
     }
 }

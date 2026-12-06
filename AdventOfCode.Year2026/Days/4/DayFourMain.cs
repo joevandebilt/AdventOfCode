@@ -3,24 +3,21 @@ using AdventOfCode.Shared.Enums;
 
 namespace AdventOfCode.Year2026.Days.DayFour;
 
-public class DayFourMain : AdventOfCodeDay
+public class DayFourMain() : AdventOfCodeDay(Day.Four, false)
 {
-    private const bool _debugging = false;
-    public DayFourMain() : base(Day.Four, _debugging) { }
 
     public override async Task Run()
     {
         var linesOfInput = await LoadFile();
 
-        List<Crate> barcodes = new();
-        foreach (var line in linesOfInput)
+        List<Crate> barcodes = [];
+        foreach (var crate in linesOfInput.Select(line => new Crate
+                 {
+                     Barcode = line,
+                 })
+        )
         {
-            var crate = new Crate
-            {
-                Barcode = line,
-            };
             crate.PrintingInstruction = CalculateInstruction(crate);
-            
             barcodes.Add(crate);
         }
         SetResult1(barcodes.Sum(b => b.InstructionLength));
@@ -40,19 +37,18 @@ public class DayFourMain : AdventOfCodeDay
         if (string.IsNullOrWhiteSpace(crate.Barcode))
             throw new ArgumentException("Barcode cannot be empty");
 
-        var instructionFound = false;
-        int instructionLength = 1;
-        while (!instructionFound)
+        var instructionLength = 1;
+        while (true)
         {
-            //If the value isn't divisble by our length, pad it out with some '?'
-            string barcode = crate.Barcode;
-            for (int padding = 0; padding < barcode.Length % instructionLength; padding++)
-                barcode = barcode += '?';
+            //If the value isn't divisible by our length, pad it out with some '?'
+            var barcode = crate.Barcode;
+            for (var padding = 0; padding < barcode.Length % instructionLength; padding++)
+                barcode = barcode + '?';
 
-            //Seperate barcode into instruction chunks
+            //Separate barcode into instruction chunks
             var chunks = barcode.Chunk(instructionLength).ToList();
 
-            //The veriticallity of the chunks should be the same so transpose them together
+            //The verticality of the chunks should be the same so transpose them together
             var transposed = Enumerable.Range(0, instructionLength)
                 .Select(col => chunks.Select(row => row[col]).ToList())
                 .ToList();
@@ -60,10 +56,9 @@ public class DayFourMain : AdventOfCodeDay
             // all the chars in each column should be either '?' or the same.
             if (transposed.All(colour => colour.Where(c => c != '?').Distinct().Count() <= 1))
             {
-                instructionFound = true;
                 var instruction = new string(transposed.Select(colour => colour.Where(c => c != '?').FirstOrDefault('?')).ToArray());
 
-                WriteLine($"{crate.Barcode.PadRight(10, ' ')} -> {chunks.Count} x [{instruction.Length}] {instruction}");
+                WriteLine($"{crate.Barcode,-10} -> {chunks.Count} x [{instruction.Length}] {instruction}");
 
                 return instruction;
             }
@@ -72,7 +67,5 @@ public class DayFourMain : AdventOfCodeDay
                 throw new IndexOutOfRangeException("The instruction length is longer than the barcode");
             }
         }
-
-        return string.Empty;
     }
 }

@@ -6,7 +6,7 @@ namespace AdventOfCode.Year2026.Days.DayFive
     {
         public long Result { get; set; }
 
-        public List<Button> ButtonsPressed { get; set; } = new();
+        public List<Button> ButtonsPressed { get; init; } = [];
 
         internal string Print()
         {
