@@ -12,7 +12,7 @@ public class Region
 
     public int[] Requirements { get; set; } = null!;
 
-    public bool[,] Grid { get; set; }
+    public bool[,] Grid { get; set; } = null!;
 
     public Region Clone()
     {

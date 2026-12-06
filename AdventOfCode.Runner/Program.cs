@@ -4,7 +4,7 @@ using System.Reflection;
 
 public class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         var tasks = new List<Task>();
 
@@ -64,12 +64,12 @@ public class Program
         
         //Run the tasks
         tasks.AddRange(runners.Where(a => a.Validate()).Select(a => a.Run()));
-        Task.WaitAll(tasks.ToArray());
+        Task.WaitAll(tasks);
 
         Console.WriteLine("\n\n\t---Results---\n\n");
 
         //Print results
         tasks.AddRange(runners.OrderBy(a => a.DayOfAdvent).Select(a => a.PrintResult()));
-        Task.WaitAll(tasks.ToArray());
+        Task.WaitAll(tasks);
     }
 }

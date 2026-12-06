@@ -10,14 +10,13 @@ public class DayNineMain : AdventOfCodeDay
 
     public override async Task Run()
     {
-        return;
         var linesOfInput = await LoadFile();
         var diskMap = linesOfInput.First();
 
         int id = 0;
         bool freeSpace = false;
-        List<string> entries = new();
-        List<DiskMapEntry> diskMapEntries = new();
+        List<string> entries = [];
+        List<DiskMapEntry> diskMapEntries = [];
         foreach (var fileMap in diskMap)
         {
             int length = int.Parse($"{fileMap}");
@@ -87,7 +86,7 @@ public class DayNineMain : AdventOfCodeDay
 
     private string ConvertToFileMap(List<DiskMapEntry> diskMap)
     {
-        StringBuilder mapAsLine = new StringBuilder();
+        StringBuilder mapAsLine = new ();
         foreach (var map in diskMap)
         {
             if (map.FreeSpace)
